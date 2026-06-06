@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="mobile-web-app-capable" content="yes"/>
 <title>Kazi Nyeemul Islam Nibir — Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -24,14 +27,30 @@
   --font-display:'Syne',sans-serif;
   --font-mono:'Space Mono',monospace;
   --font-code:'JetBrains Mono',monospace;
+  /* Safe area insets for iOS notch/home indicator */
+  --sat: env(safe-area-inset-top);
+  --sar: env(safe-area-inset-right);
+  --sab: env(safe-area-inset-bottom);
+  --sal: env(safe-area-inset-left);
 }
-html{scroll-behavior:smooth;overflow-x:hidden}
+
+html{
+  scroll-behavior:smooth;
+  overflow-x:hidden;
+  /* Prevent rubber-band scroll color bleed on iOS */
+  background:#0B1120;
+}
 body{
   background:var(--bg);
   color:var(--text);
   font-family:var(--font-display);
   line-height:1.6;
   overflow-x:hidden;
+  /* Prevent font size inflation on iOS rotation */
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  /* Smooth scrolling on iOS */
+  -webkit-overflow-scrolling:touch;
 }
 
 /* ─── SCROLL PROGRESS BAR ─── */
@@ -41,9 +60,11 @@ body{
   z-index:9999;
   transition:width 0.1s;
   box-shadow:0 0 10px var(--blue);
+  /* Sit above notch on iOS */
+  top:var(--sat,0);
 }
 
-/* ─── CANVAS BACKGROUND ─── */
+/* ─── CANVAS BACKGROUND — disabled on mobile for performance ─── */
 #bg-canvas{
   position:fixed;top:0;left:0;width:100%;height:100%;
   z-index:0;pointer-events:none;opacity:0.5;
@@ -54,8 +75,11 @@ nav{
   position:fixed;top:0;left:0;right:0;z-index:1000;
   display:flex;align-items:center;justify-content:space-between;
   padding:1rem 4%;
+  /* Account for iOS safe area */
+  padding-top:calc(1rem + var(--sat, 0px));
   background:rgba(11,17,32,0.85);
   backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
   border-bottom:1px solid var(--border);
   transition:all 0.3s;
 }
@@ -91,37 +115,72 @@ nav.scrolled{background:rgba(11,17,32,0.97);box-shadow:0 4px 30px rgba(0,0,0,0.4
   color:var(--muted);padding:0.4rem 0.7rem;
   border-radius:6px;cursor:pointer;font-size:1rem;
   transition:all 0.2s;
+  /* Prevent double-tap zoom on iOS */
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
 }
 #theme-toggle:hover{border-color:var(--blue);color:var(--blue)}
+
 .hamburger{
   display:none;background:none;border:none;
   cursor:pointer;flex-direction:column;gap:5px;
+  padding:8px;
+  /* iOS tap feedback removal & prevent double tap zoom */
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
 }
 .hamburger span{display:block;width:24px;height:2px;background:var(--text);transition:all 0.3s}
+
+/* Mobile menu */
 .mobile-menu{
-  display:none;position:fixed;top:65px;left:0;right:0;
-  background:rgba(11,17,32,0.98);backdrop-filter:blur(20px);
-  padding:2rem;border-bottom:1px solid var(--border);z-index:999;
+  display:none;position:fixed;
+  /* Start below navbar (60px) + safe area top */
+  top:calc(60px + var(--sat, 0px));
+  left:0;right:0;
+  background:rgba(11,17,32,0.98);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  /* Account for iOS safe area on sides */
+  padding:2rem calc(1.5rem + var(--sal, 0px)) calc(2rem + var(--sab, 0px)) calc(1.5rem + var(--sar, 0px));
+  border-bottom:1px solid var(--border);z-index:999;
+  /* Allow scrolling inside menu if needed */
+  overflow-y:auto;
+  max-height:calc(100vh - 60px - var(--sat, 0px));
 }
-.mobile-menu.open{display:flex;flex-direction:column;gap:1.5rem}
+.mobile-menu.open{display:flex;flex-direction:column;gap:0}
 .mobile-menu a{
   color:var(--muted);text-decoration:none;
-  font-family:var(--font-mono);font-size:0.9rem;
-  letter-spacing:0.1em;text-transform:uppercase;
-  transition:color 0.2s;
+  font-family:var(--font-mono);font-size:1rem;
+  letter-spacing:0.08em;text-transform:uppercase;
+  transition:color 0.2s,background 0.2s;
+  padding:1rem 0;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+  display:block;
+  /* Larger touch target */
+  min-height:48px;
+  display:flex;align-items:center;
+  -webkit-tap-highlight-color:transparent;
 }
-.mobile-menu a:hover{color:var(--blue)}
+.mobile-menu a:last-child{border-bottom:none}
+.mobile-menu a:hover,.mobile-menu a:active{color:var(--blue);background:rgba(56,189,248,0.05);margin:0 -1.5rem;padding-left:1.5rem;padding-right:1.5rem}
 
 /* ─── WRAPPER ─── */
 .container{
-  max-width:1200px;margin:0 auto;padding:0 4%;
+  max-width:1200px;margin:0 auto;
+  padding:0 4%;
+  /* Respect safe area on sides */
+  padding-left:max(4%, calc(var(--sal, 0px) + 1rem));
+  padding-right:max(4%, calc(var(--sar, 0px) + 1rem));
   position:relative;z-index:1;
 }
 section{padding:6rem 0}
 
 /* ─── HERO ─── */
 #hero{
-  min-height:100vh;display:flex;align-items:center;
+  min-height:100vh;
+  /* Use dvh on supporting browsers for accurate mobile height */
+  min-height:100dvh;
+  display:flex;align-items:center;
   position:relative;overflow:hidden;
 }
 .hero-inner{
@@ -146,7 +205,7 @@ section{padding:6rem 0}
 
 .hero-name{
   font-family:var(--font-display);
-  font-size:clamp(2.5rem,5vw,4rem);
+  font-size:clamp(2.2rem,7vw,4rem);
   font-weight:800;
   line-height:1.05;
   margin-bottom:1rem;
@@ -159,7 +218,7 @@ section{padding:6rem 0}
 }
 .hero-typed{
   font-family:var(--font-mono);
-  font-size:clamp(1rem,2vw,1.2rem);
+  font-size:clamp(0.9rem,3.5vw,1.2rem);
   color:var(--gold);
   margin-bottom:1.5rem;
   min-height:1.8rem;
@@ -173,7 +232,7 @@ section{padding:6rem 0}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
 
 .hero-desc{
-  color:var(--muted);font-size:1rem;
+  color:var(--muted);font-size:clamp(0.88rem,2.5vw,1rem);
   max-width:480px;margin-bottom:2.5rem;
   animation:fadeInUp 0.7s 0.3s ease both;
   line-height:1.8;
@@ -193,8 +252,13 @@ section{padding:6rem 0}
   transition:all 0.3s;
   border:none;cursor:pointer;
   box-shadow:0 0 20px rgba(56,189,248,0.3);
+  /* iOS touch improvements */
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  /* Minimum touch target size */
+  min-height:44px;
 }
-.btn-primary:hover{
+.btn-primary:hover,.btn-primary:active{
   transform:translateY(-2px);
   box-shadow:0 0 35px rgba(56,189,248,0.5);
 }
@@ -209,8 +273,12 @@ section{padding:6rem 0}
   transition:all 0.3s;
   background:rgba(255,255,255,0.03);
   backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  min-height:44px;
 }
-.btn-secondary:hover{
+.btn-secondary:hover,.btn-secondary:active{
   border-color:var(--blue);color:var(--blue);
   transform:translateY(-2px);
   box-shadow:0 0 20px rgba(56,189,248,0.1);
@@ -246,37 +314,30 @@ section{padding:6rem 0}
   box-shadow:0 0 60px rgba(56,189,248,0.15),inset 0 0 60px rgba(0,0,0,0.3);
 }
 .profile-photo{
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  border-radius:50%;
-  display:block;
+  width:100%;height:100%;
+  object-fit:cover;border-radius:50%;display:block;
 }
 .hero-avatar-inner{
   font-size:5rem;
   background:linear-gradient(135deg,var(--blue),var(--gold));
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;
   background-clip:text;
-  font-family:var(--font-display);font-weight:800;
-  line-height:1;
+  font-family:var(--font-display);font-weight:800;line-height:1;
 }
 .floating-badge{
   position:absolute;
-  background:var(--card);
-  border:1px solid var(--border);
+  background:var(--card);border:1px solid var(--border);
   border-radius:10px;padding:0.6rem 1rem;
   font-family:var(--font-mono);font-size:0.72rem;
-  color:var(--text);
-  backdrop-filter:blur(10px);
+  color:var(--text);backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
   display:flex;align-items:center;gap:0.4rem;
   box-shadow:0 4px 20px rgba(0,0,0,0.3);
+  white-space:nowrap;
 }
 .floating-badge.b1{top:-20px;right:-30px;animation:float 3s ease-in-out infinite}
 .floating-badge.b2{bottom:-20px;left:-30px;animation:float 3s 1.5s ease-in-out infinite}
-.floating-badge .dot{
-  width:8px;height:8px;border-radius:50%;
-  background:var(--blue);box-shadow:0 0 8px var(--blue);
-}
+.floating-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px var(--blue)}
 .floating-badge .dot.gold{background:var(--gold);box-shadow:0 0 8px var(--gold)}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 
@@ -287,6 +348,8 @@ section{padding:6rem 0}
   color:var(--muted);font-family:var(--font-mono);font-size:0.65rem;
   letter-spacing:0.1em;text-transform:uppercase;
   animation:fadeIn 1s 1s both;
+  /* Move above home indicator on iOS */
+  bottom:calc(2rem + var(--sab, 0px));
 }
 .scroll-line{
   width:1px;height:40px;
@@ -304,7 +367,7 @@ section{padding:6rem 0}
   margin-bottom:0.8rem;
 }
 .section-title{
-  font-size:clamp(1.8rem,4vw,2.8rem);
+  font-size:clamp(1.6rem,5vw,2.8rem);
   font-weight:800;line-height:1.1;
   margin-bottom:1rem;
 }
@@ -326,24 +389,20 @@ section{padding:6rem 0}
   color:var(--muted);font-size:0.95rem;line-height:1.9;margin-bottom:1rem;
 }
 .about-text p span{color:var(--blue)}
-.info-grid{
-  display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem;
-}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem}
 .info-card{
   background:var(--card);border:1px solid var(--border);
   border-radius:12px;padding:1rem 1.2rem;
   transition:border-color 0.3s,transform 0.3s;
 }
-.info-card:hover{border-color:var(--blue);transform:translateY(-2px)}
+.info-card:hover,.info-card:active{border-color:var(--blue);transform:translateY(-2px)}
 .info-label{
   font-family:var(--font-mono);font-size:0.65rem;
-  color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;
-  margin-bottom:0.3rem;
+  color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.3rem;
 }
 .info-value{font-size:0.9rem;font-weight:600;color:var(--text)}
 .info-value a{color:var(--blue);text-decoration:none}
 
-/* Quick info column */
 .quick-info{
   background:var(--card);border:1px solid var(--border);
   border-radius:16px;padding:2rem;
@@ -355,10 +414,7 @@ section{padding:6rem 0}
   background:radial-gradient(circle,var(--glow) 0%,transparent 70%);
   pointer-events:none;
 }
-.quick-info h3{
-  font-size:1.1rem;font-weight:700;margin-bottom:1.5rem;
-  color:var(--text);
-}
+.quick-info h3{font-size:1.1rem;font-weight:700;margin-bottom:1.5rem;color:var(--text)}
 .quick-row{
   display:flex;gap:1rem;align-items:flex-start;
   padding:0.8rem 0;border-bottom:1px solid rgba(255,255,255,0.05);
@@ -370,19 +426,15 @@ section{padding:6rem 0}
   display:flex;align-items:center;justify-content:center;
   font-size:1rem;flex-shrink:0;
 }
-.quick-label{
-  font-family:var(--font-mono);font-size:0.68rem;
-  color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;
-}
+.quick-label{font-family:var(--font-mono);font-size:0.68rem;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase}
 .quick-val{font-size:0.88rem;font-weight:600;color:var(--text);margin-top:0.1rem}
+/* Break long links on mobile */
+.quick-val a{color:var(--blue);text-decoration:none;word-break:break-all}
 .tag-list{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.4rem}
 .tag{
-  background:rgba(56,189,248,0.1);
-  color:var(--blue);
-  padding:0.15rem 0.6rem;
-  border-radius:4px;
-  font-family:var(--font-mono);font-size:0.65rem;
-  letter-spacing:0.05em;
+  background:rgba(56,189,248,0.1);color:var(--blue);
+  padding:0.15rem 0.6rem;border-radius:4px;
+  font-family:var(--font-mono);font-size:0.65rem;letter-spacing:0.05em;
 }
 
 /* ─── SKILLS ─── */
@@ -398,77 +450,61 @@ section{padding:6rem 0}
   background:linear-gradient(90deg,var(--blue),var(--gold));
   transform:scaleX(0);transition:transform 0.4s;transform-origin:left;
 }
-.skill-group:hover{
+.skill-group:hover,.skill-group:active{
   border-color:var(--blue);
   transform:translateY(-4px);
   box-shadow:0 20px 40px rgba(0,0,0,0.3);
 }
-.skill-group:hover::before{transform:scaleX(1)}
+.skill-group:hover::before,.skill-group:active::before{transform:scaleX(1)}
 .skill-group-icon{font-size:2rem;margin-bottom:0.8rem}
-.skill-group h3{
-  font-size:1rem;font-weight:700;margin-bottom:1.5rem;
-  color:var(--text);
-}
-.skill-item{
-  display:flex;align-items:center;justify-content:space-between;
-  margin-bottom:1rem;
-}
+.skill-group h3{font-size:1rem;font-weight:700;margin-bottom:1.5rem;color:var(--text)}
+.skill-item{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
 .skill-info{display:flex;align-items:center;gap:0.6rem}
-.skill-dot{
-  width:8px;height:8px;border-radius:50%;
-  background:var(--blue);box-shadow:0 0 6px var(--blue);
-}
+.skill-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 6px var(--blue)}
 .skill-dot.gold{background:var(--gold);box-shadow:0 0 6px var(--gold)}
 .skill-name{font-size:0.88rem;color:var(--text)}
-.skill-bar-wrap{
-  width:100%;height:4px;background:rgba(255,255,255,0.08);
-  border-radius:2px;margin-top:0.5rem;overflow:hidden;
-}
+.skill-bar-wrap{width:100%;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;margin-top:0.5rem;overflow:hidden}
 .skill-bar{
   height:100%;border-radius:2px;
   background:linear-gradient(90deg,var(--blue),var(--gold));
   transform:scaleX(0);transform-origin:left;
   transition:transform 1s cubic-bezier(.25,.46,.45,.94);
 }
-.skill-bar.animated{transform:scaleX(1)}
 
 /* ─── COMPETITIVE PROGRAMMING ─── */
 #cp{background:linear-gradient(180deg,rgba(17,24,39,0.3) 0%,var(--bg) 100%)}
-.cp-intro{
-  max-width:700px;margin:0 auto 3rem;
-  text-align:center;color:var(--muted);font-size:0.95rem;line-height:1.8;
-}
+.cp-intro{max-width:700px;margin:0 auto 3rem;text-align:center;color:var(--muted);font-size:0.95rem;line-height:1.8}
 .cp-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:2rem;margin-bottom:2rem}
 .cp-platforms h3,.cp-stats h3{
   font-size:0.8rem;font-family:var(--font-mono);
-  color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;
-  margin-bottom:1rem;
+  color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1rem;
 }
 .platform-card{
   background:var(--card);border:1px solid var(--border);
   border-radius:12px;padding:1.2rem 1.5rem;
   display:flex;align-items:center;gap:1rem;
   margin-bottom:0.8rem;
-  transition:all 0.3s;text-decoration:none;
-  color:var(--text);
+  transition:all 0.3s;text-decoration:none;color:var(--text);
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  /* Minimum touch target */
+  min-height:60px;
 }
-.platform-card:hover{
-  border-color:var(--blue);transform:translateX(4px);
+.platform-card:hover,.platform-card:active{
+  border-color:var(--blue);
   box-shadow:0 0 20px rgba(56,189,248,0.1);
 }
 .platform-logo{
   width:40px;height:40px;border-radius:8px;
   display:flex;align-items:center;justify-content:center;
-  font-size:1.3rem;font-weight:700;font-family:var(--font-mono);
-  flex-shrink:0;
+  font-size:1.3rem;font-weight:700;font-family:var(--font-mono);flex-shrink:0;
 }
 .platform-logo.cf{background:rgba(239,68,68,0.15);color:#ef4444}
 .platform-logo.lc{background:rgba(245,158,11,0.15);color:var(--gold)}
 .platform-logo.cc{background:rgba(56,189,248,0.15);color:var(--blue)}
 .platform-name{font-weight:700;font-size:0.95rem}
-.platform-sub{font-size:0.75rem;color:var(--muted);font-family:var(--font-mono)}
+.platform-sub{font-size:0.75rem;color:var(--muted);font-family:var(--font-mono);word-break:break-all}
 
-/* Stats cards */
 .stats-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
 .stat-card{
   background:var(--card);border:1px solid var(--border);
@@ -483,42 +519,26 @@ section{padding:6rem 0}
   background-clip:text;
 }
 .stat-label{font-family:var(--font-mono);font-size:0.68rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:0.3rem}
-
-.topics-card{
-  background:var(--card);border:1px solid var(--border);
-  border-radius:12px;padding:1.5rem;
-  grid-column:1/-1;
-}
-.topics-card h4{
-  font-family:var(--font-mono);font-size:0.72rem;
-  color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;
-  margin-bottom:1rem;
-}
+.topics-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;grid-column:1/-1}
+.topics-card h4{font-family:var(--font-mono);font-size:0.72rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1rem}
 .topics-list{display:flex;flex-wrap:wrap;gap:0.6rem}
 .topic-tag{
-  background:rgba(56,189,248,0.08);
-  border:1px solid rgba(56,189,248,0.2);
-  color:var(--blue);
-  padding:0.4rem 1rem;
-  border-radius:100px;
+  background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.2);
+  color:var(--blue);padding:0.4rem 1rem;border-radius:100px;
   font-family:var(--font-mono);font-size:0.75rem;
   transition:all 0.2s;cursor:default;
+  -webkit-tap-highlight-color:transparent;
 }
-.topic-tag:hover{
-  background:rgba(56,189,248,0.15);
-  box-shadow:0 0 12px rgba(56,189,248,0.2);
-}
+.topic-tag:hover,.topic-tag:active{background:rgba(56,189,248,0.15);box-shadow:0 0 12px rgba(56,189,248,0.2)}
 
 /* ─── PROJECTS ─── */
-#projects{}
 .projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-bottom:2rem}
 .project-card{
   background:var(--card);border:1px solid var(--border);
   border-radius:16px;overflow:hidden;
-  transition:all 0.3s;position:relative;
-  display:flex;flex-direction:column;
+  transition:all 0.3s;position:relative;display:flex;flex-direction:column;
 }
-.project-card:hover{
+.project-card:hover,.project-card:active{
   border-color:var(--blue);transform:translateY(-6px);
   box-shadow:0 25px 50px rgba(0,0,0,0.4),0 0 30px rgba(56,189,248,0.1);
 }
@@ -532,31 +552,24 @@ section{padding:6rem 0}
 .project-thumb.t3{background:linear-gradient(135deg,rgba(16,185,129,0.15),rgba(56,189,248,0.1))}
 .project-coming{
   position:absolute;top:12px;right:12px;
-  background:rgba(245,158,11,0.15);
-  border:1px solid rgba(245,158,11,0.3);
-  color:var(--gold);
-  padding:0.2rem 0.6rem;
-  border-radius:4px;
-  font-family:var(--font-mono);font-size:0.65rem;
-  letter-spacing:0.08em;
+  background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);
+  color:var(--gold);padding:0.2rem 0.6rem;border-radius:4px;
+  font-family:var(--font-mono);font-size:0.65rem;letter-spacing:0.08em;
 }
 .project-body{padding:1.5rem;flex:1;display:flex;flex-direction:column}
 .project-name{font-size:1rem;font-weight:700;margin-bottom:0.5rem}
 .project-desc{color:var(--muted);font-size:0.85rem;line-height:1.6;flex:1;margin-bottom:1rem}
 .project-tech{display:flex;flex-wrap:wrap;gap:0.4rem}
 .project-tech span{
-  background:rgba(56,189,248,0.08);
-  color:var(--blue);
-  padding:0.15rem 0.5rem;
-  border-radius:4px;
+  background:rgba(56,189,248,0.08);color:var(--blue);
+  padding:0.15rem 0.5rem;border-radius:4px;
   font-family:var(--font-mono);font-size:0.65rem;
 }
 
-/* Future projects */
 .future-projects h3{
-  font-size:1rem;font-weight:700;margin-bottom:1.5rem;color:var(--muted);
   font-family:var(--font-mono);letter-spacing:0.05em;
   text-transform:uppercase;font-size:0.8rem;
+  font-weight:700;margin-bottom:1.5rem;color:var(--muted);
 }
 .future-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem}
 .future-card{
@@ -564,7 +577,7 @@ section{padding:6rem 0}
   border-radius:12px;padding:1.2rem;
   text-align:center;transition:all 0.3s;
 }
-.future-card:hover{border-color:var(--gold);transform:translateY(-3px)}
+.future-card:hover,.future-card:active{border-color:var(--gold);transform:translateY(-3px)}
 .future-icon{font-size:1.5rem;margin-bottom:0.5rem}
 .future-name{font-size:0.8rem;color:var(--muted);line-height:1.4}
 
@@ -575,32 +588,25 @@ section{padding:6rem 0}
   content:'';position:absolute;left:0;top:0;bottom:0;
   width:1px;background:linear-gradient(to bottom,var(--blue),var(--gold),transparent);
 }
-.timeline-item{
-  padding-left:2.5rem;margin-bottom:2.5rem;position:relative;
-}
+.timeline-item{padding-left:2.5rem;margin-bottom:2.5rem;position:relative}
 .timeline-dot{
   position:absolute;left:-8px;top:6px;
   width:16px;height:16px;border-radius:50%;
-  border:2px solid var(--blue);
-  background:var(--bg);
+  border:2px solid var(--blue);background:var(--bg);
   box-shadow:0 0 12px var(--glow);
 }
 .timeline-dot.gold{border-color:var(--gold);box-shadow:0 0 12px var(--gold-glow)}
-.timeline-date{
-  font-family:var(--font-mono);font-size:0.7rem;
-  color:var(--muted);letter-spacing:0.1em;margin-bottom:0.4rem;
-}
+.timeline-date{font-family:var(--font-mono);font-size:0.7rem;color:var(--muted);letter-spacing:0.1em;margin-bottom:0.4rem}
 .timeline-content{
   background:var(--card);border:1px solid var(--border);
   border-radius:12px;padding:1.2rem 1.5rem;
   transition:border-color 0.3s,transform 0.3s;
 }
-.timeline-content:hover{border-color:var(--blue);transform:translateX(4px)}
+.timeline-content:hover,.timeline-content:active{border-color:var(--blue)}
 .timeline-content h4{font-size:0.95rem;font-weight:700;margin-bottom:0.4rem}
 .timeline-content p{font-size:0.85rem;color:var(--muted);line-height:1.6}
 
 /* ─── EDUCATION ─── */
-#education{}
 .edu-card{
   max-width:800px;margin:0 auto;
   background:var(--card);border:1px solid var(--border);
@@ -624,26 +630,17 @@ section{padding:6rem 0}
   display:inline-flex;align-items:center;gap:0.4rem;
   background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.2);
   color:var(--blue);padding:0.25rem 0.8rem;border-radius:100px;
-  font-family:var(--font-mono);font-size:0.68rem;letter-spacing:0.08em;
-  margin-top:0.5rem;
+  font-family:var(--font-mono);font-size:0.68rem;letter-spacing:0.08em;margin-top:0.5rem;
 }
-.edu-status::before{
-  content:'';width:6px;height:6px;border-radius:50%;
-  background:var(--blue);animation:pulse 1.5s infinite;
-}
-.coursework h4{
-  font-family:var(--font-mono);font-size:0.72rem;
-  color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;
-  margin-bottom:1rem;
-}
+.edu-status::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--blue);animation:pulse 1.5s infinite}
+.coursework h4{font-family:var(--font-mono);font-size:0.72rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1rem}
 .course-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.6rem}
 .course-pill{
   background:rgba(56,189,248,0.05);border:1px solid var(--border);
   border-radius:8px;padding:0.5rem 0.8rem;
-  font-size:0.8rem;color:var(--muted);
-  text-align:center;transition:all 0.2s;
+  font-size:0.8rem;color:var(--muted);text-align:center;transition:all 0.2s;
 }
-.course-pill:hover{border-color:var(--blue);color:var(--text)}
+.course-pill:hover,.course-pill:active{border-color:var(--blue);color:var(--text)}
 
 /* ─── CONTACT ─── */
 #contact{background:linear-gradient(180deg,rgba(17,24,39,0.3) 0%,var(--bg) 100%)}
@@ -653,57 +650,56 @@ section{padding:6rem 0}
   display:flex;align-items:center;gap:1.2rem;
   background:var(--card);border:1px solid var(--border);
   border-radius:12px;padding:1.2rem 1.5rem;
-  text-decoration:none;color:var(--text);
-  transition:all 0.3s;
+  text-decoration:none;color:var(--text);transition:all 0.3s;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  min-height:60px;
 }
-.contact-link:hover{
-  border-color:var(--blue);transform:translateX(4px);
+.contact-link:hover,.contact-link:active{
+  border-color:var(--blue);
   box-shadow:0 0 20px rgba(56,189,248,0.1);
 }
 .contact-link-icon{
   width:44px;height:44px;border-radius:10px;
   background:rgba(56,189,248,0.1);
   display:flex;align-items:center;justify-content:center;
-  font-size:1.2rem;flex-shrink:0;
-  transition:background 0.3s;
+  font-size:1.2rem;flex-shrink:0;transition:background 0.3s;
 }
-.contact-link:hover .contact-link-icon{background:rgba(56,189,248,0.2)}
+.contact-link:hover .contact-link-icon,.contact-link:active .contact-link-icon{background:rgba(56,189,248,0.2)}
 .contact-link-label{font-family:var(--font-mono);font-size:0.65rem;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase}
-.contact-link-val{font-size:0.9rem;font-weight:600}
+.contact-link-val{font-size:0.88rem;font-weight:600;word-break:break-all}
 
-/* Contact form */
-.contact-form{
-  background:var(--card);border:1px solid var(--border);
-  border-radius:16px;padding:2rem;
-}
+.contact-form{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem}
 .contact-form h3{font-size:1.1rem;font-weight:700;margin-bottom:1.5rem}
 .form-group{margin-bottom:1.2rem}
 .form-group label{
   display:block;font-family:var(--font-mono);font-size:0.7rem;
-  color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;
-  margin-bottom:0.5rem;
+  color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.5rem;
 }
 .form-group input,.form-group textarea{
   width:100%;background:rgba(255,255,255,0.04);
   border:1px solid var(--border);border-radius:8px;
-  padding:0.8rem 1rem;color:var(--text);
-  font-family:var(--font-display);font-size:0.9rem;
-  transition:all 0.2s;outline:none;
-  resize:none;
+  padding:0.9rem 1rem;color:var(--text);
+  font-family:var(--font-display);font-size:1rem; /* 16px prevents iOS zoom */
+  transition:all 0.2s;outline:none;resize:none;
+  /* iOS specific */
+  -webkit-appearance:none;
+  appearance:none;
 }
 .form-group input:focus,.form-group textarea:focus{
   border-color:var(--blue);
   box-shadow:0 0 0 3px rgba(56,189,248,0.1);
 }
 .form-group textarea{height:120px}
-.form-submit{width:100%}
+.form-submit{width:100%;justify-content:center}
 
 /* ─── FOOTER ─── */
 footer{
   border-top:1px solid var(--border);
   padding:3rem 4%;
-  text-align:center;
-  position:relative;z-index:1;
+  /* Account for iOS home indicator */
+  padding-bottom:calc(3rem + var(--sab, 0px));
+  text-align:center;position:relative;z-index:1;
 }
 .footer-name{
   font-size:1.3rem;font-weight:800;
@@ -711,20 +707,15 @@ footer{
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;
   background-clip:text;margin-bottom:0.4rem;
 }
-.footer-sub{
-  color:var(--muted);font-family:var(--font-mono);font-size:0.75rem;
-  letter-spacing:0.08em;margin-bottom:1.5rem;
-}
-.footer-links{display:flex;justify-content:center;gap:1.5rem;margin-bottom:1.5rem}
+.footer-sub{color:var(--muted);font-family:var(--font-mono);font-size:0.75rem;letter-spacing:0.08em;margin-bottom:1.5rem}
+.footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:1rem 1.5rem;margin-bottom:1.5rem}
 .footer-links a{
-  color:var(--muted);text-decoration:none;font-size:0.85rem;
-  transition:color 0.2s;
+  color:var(--muted);text-decoration:none;font-size:0.85rem;transition:color 0.2s;
+  -webkit-tap-highlight-color:transparent;
+  min-height:44px;display:inline-flex;align-items:center;
 }
-.footer-links a:hover{color:var(--blue)}
-.footer-copy{
-  font-family:var(--font-mono);font-size:0.68rem;
-  color:var(--muted);opacity:0.6;letter-spacing:0.05em;
-}
+.footer-links a:hover,.footer-links a:active{color:var(--blue)}
+.footer-copy{font-family:var(--font-mono);font-size:0.68rem;color:var(--muted);opacity:0.6;letter-spacing:0.05em}
 .footer-built{color:var(--muted);font-family:var(--font-mono);font-size:0.68rem;margin-bottom:0.5rem}
 .footer-built span{color:var(--blue)}
 
@@ -734,27 +725,25 @@ footer{
 @keyframes fadeInRight{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 
-.reveal{
-  opacity:0;transform:translateY(24px);
-  transition:opacity 0.7s ease,transform 0.7s ease;
-}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity 0.7s ease,transform 0.7s ease}
 .reveal.visible{opacity:1;transform:translateY(0)}
 
 /* ─── LIGHT MODE ─── */
 body.light{
-  --bg:#f0f4f8;
-  --card:#ffffff;
-  --card2:#e8f0fe;
-  --text:#1e293b;
-  --muted:#64748b;
-  --border:rgba(56,189,248,0.25);
-  --glow:rgba(56,189,248,0.15);
+  --bg:#f0f4f8;--card:#ffffff;--card2:#e8f0fe;
+  --text:#1e293b;--muted:#64748b;
+  --border:rgba(56,189,248,0.25);--glow:rgba(56,189,248,0.15);
 }
 
-/* ─── RESPONSIVE ─── */
+/* ════════════════════════════════════════════
+   RESPONSIVE — TABLET  ≤ 900px
+════════════════════════════════════════════ */
 @media(max-width:900px){
-  .hero-inner{grid-template-columns:1fr;text-align:center}
+  section{padding:5rem 0}
+  .hero-inner{grid-template-columns:1fr;text-align:center;gap:0;padding-top:6rem}
   .hero-visual{display:none}
+  .hero-desc{max-width:100%;margin-left:auto;margin-right:auto}
+  .hero-btns{justify-content:center}
   .about-grid{grid-template-columns:1fr}
   .skills-grid{grid-template-columns:1fr 1fr}
   .projects-grid{grid-template-columns:1fr 1fr}
@@ -764,15 +753,133 @@ body.light{
   .nav-links{display:none}
   .hamburger{display:flex}
   .stats-row{grid-template-columns:1fr 1fr}
+  .edu-card{padding:2rem}
 }
+
+/* ════════════════════════════════════════════
+   RESPONSIVE — MOBILE  ≤ 600px
+════════════════════════════════════════════ */
 @media(max-width:600px){
+  /* Layout */
+  section{padding:4rem 0}
+  .section-header{margin-bottom:2.5rem}
+
+  /* Hero */
+  .hero-inner{padding-top:5.5rem;gap:1.5rem}
+  .hero-badge{font-size:0.65rem;padding:0.3rem 0.8rem}
+  .hero-btns{
+    flex-direction:column;align-items:stretch;
+    gap:0.75rem;
+  }
+  .btn-primary,.btn-secondary{
+    justify-content:center;
+    width:100%;font-size:0.85rem;
+    padding:1rem;
+  }
+
+  /* Grids */
   .skills-grid{grid-template-columns:1fr}
   .projects-grid{grid-template-columns:1fr}
   .future-grid{grid-template-columns:1fr 1fr}
   .info-grid{grid-template-columns:1fr}
   .course-grid{grid-template-columns:1fr 1fr}
+  .stats-row{grid-template-columns:1fr 1fr}
+
+  /* Nav */
+  .nav-logo{font-size:1.1rem}
+  nav{padding:0.85rem 4%;padding-top:calc(0.85rem + var(--sat, 0px))}
+
+  /* About */
+  .about-text p{font-size:0.88rem}
+  .quick-val{font-size:0.82rem}
+
+  /* Skills */
+  .skill-group{padding:1.5rem}
+
+  /* CP */
+  .cp-intro{font-size:0.88rem}
+  .platform-card{padding:1rem}
+  .stat-num{font-size:1.6rem}
+  .topics-list{gap:0.4rem}
+  .topic-tag{font-size:0.7rem;padding:0.3rem 0.7rem}
+
+  /* CF iframe */
+  .cf-iframe-wrap iframe{height:220px}
+
+  /* Projects */
+  .project-thumb{height:130px;font-size:2.5rem}
+  .project-body{padding:1.2rem}
+
+  /* Future grid */
+  .future-card{padding:1rem}
+  .future-icon{font-size:1.3rem}
+  .future-name{font-size:0.75rem}
+
+  /* Timeline */
+  .timeline-item{padding-left:2rem}
+  .timeline-content{padding:1rem 1.2rem}
+
+  /* Education */
+  .edu-card{padding:1.5rem;border-radius:16px}
+  .edu-header{flex-direction:column;gap:1rem;align-items:flex-start}
+  .edu-logo{width:56px;height:56px;font-size:1.4rem}
+  .edu-uni{font-size:1.1rem}
+  .edu-degree{font-size:0.78rem}
+  .course-grid{gap:0.5rem}
+  .course-pill{font-size:0.75rem;padding:0.4rem 0.6rem}
+
+  /* Contact */
+  .contact-link{padding:1rem 1.2rem}
+  .contact-link-val{font-size:0.8rem}
+  .contact-form{padding:1.5rem}
+  .form-group textarea{height:100px}
+
+  /* Footer */
+  .footer-name{font-size:1.1rem}
+  .footer-links{gap:0.75rem 1.2rem}
+}
+
+/* ════════════════════════════════════════════
+   RESPONSIVE — SMALL PHONES  ≤ 380px
+════════════════════════════════════════════ */
+@media(max-width:380px){
+  .hero-name{font-size:1.9rem}
+  .hero-typed{font-size:0.85rem}
+  .future-grid{grid-template-columns:1fr 1fr}
   .stats-row{grid-template-columns:1fr}
-  .hero-btns{flex-direction:column;align-items:flex-start}
+  .stat-card{padding:1.2rem}
+  .stat-num{font-size:1.4rem}
+  .course-grid{grid-template-columns:1fr}
+  .course-pill{text-align:left}
+  .footer-links{flex-direction:column;align-items:center;gap:0}
+  .footer-links a{min-height:40px}
+}
+
+/* ─── TOUCH / INTERACTION POLISH ─── */
+/* Remove iOS callout on long press of non-interactive elements */
+.hero-avatar,.hero-badge,.section-tag,.timeline-content,.stat-card,.skill-group,.project-thumb{
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+/* Allow text selection in content areas */
+.about-text p,.project-desc,.timeline-content p,.hero-desc,.quick-val,.info-value{
+  -webkit-user-select:text;
+  user-select:text;
+}
+
+/* ─── iOS LANDSCAPE NOTCH FIX ─── */
+@media(orientation:landscape) and (max-height:500px){
+  #hero{min-height:auto;padding:6rem 0 3rem}
+  .hero-inner{padding-top:1rem}
+  .scroll-hint{display:none}
+}
+
+/* ─── REDUCED MOTION ─── */
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:0.01ms !important;transition-duration:0.01ms !important}
+  .hero-avatar-ring{animation:none}
+  .floating-badge{animation:none}
 }
 </style>
 </head>
@@ -798,12 +905,14 @@ body.light{
   </ul>
   <div class="nav-right">
     <button id="theme-toggle" title="Toggle theme">🌙</button>
-    <button class="hamburger" id="hamburger" aria-label="Menu">
+    <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
   </div>
 </nav>
-<div class="mobile-menu" id="mobile-menu">
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu" role="navigation" aria-label="Mobile navigation">
   <a href="#hero" onclick="closeMobile()">Home</a>
   <a href="#about" onclick="closeMobile()">About</a>
   <a href="#skills" onclick="closeMobile()">Skills</a>
@@ -814,9 +923,7 @@ body.light{
   <a href="#contact" onclick="closeMobile()">Contact</a>
 </div>
 
-<!-- ═══════════════════════════════════════
-     HERO
-═══════════════════════════════════════ -->
+<!-- HERO -->
 <section id="hero">
   <div class="container">
     <div class="hero-inner">
@@ -846,10 +953,11 @@ body.light{
         <div class="hero-avatar-wrapper">
           <div class="hero-avatar-ring"></div>
           <div class="hero-avatar">
-  <img src="assets/images/profile.JPG"
-       alt="Kazi Nyeemul Islam Nibir"
-       class="profile-photo">
-</div>
+            <img src="assets/images/profile.JPG"
+                 alt="Kazi Nyeemul Islam Nibir"
+                 class="profile-photo"
+                 loading="eager">
+          </div>
           <div class="floating-badge b1">
             <div class="dot"></div>
             Competitive Programmer
@@ -868,9 +976,7 @@ body.light{
   </div>
 </section>
 
-<!-- ═══════════════════════════════════════
-     ABOUT
-═══════════════════════════════════════ -->
+<!-- ABOUT -->
 <section id="about">
   <div class="container">
     <div class="section-header reveal">
@@ -910,7 +1016,7 @@ body.light{
           <div class="quick-icon">📧</div>
           <div>
             <div class="quick-label">Email</div>
-            <div class="quick-val"><a href="mailto:nyeemul123@gmail.com" style="color:var(--blue);text-decoration:none">nyeemul123@gmail.com</a></div>
+            <div class="quick-val"><a href="mailto:nyeemul123@gmail.com">nyeemul123@gmail.com</a></div>
           </div>
         </div>
         <div class="quick-row">
@@ -936,14 +1042,14 @@ body.light{
           <div class="quick-icon">🖥️</div>
           <div>
             <div class="quick-label">GitHub</div>
-            <div class="quick-val"><a href="https://github.com/KatziNibir" target="_blank" style="color:var(--blue);text-decoration:none">KatziNibir</a></div>
+            <div class="quick-val"><a href="https://github.com/KatziNibir" target="_blank" rel="noopener">KatziNibir</a></div>
           </div>
         </div>
         <div class="quick-row">
           <div class="quick-icon">🏆</div>
           <div>
             <div class="quick-label">Codeforces</div>
-            <div class="quick-val"><a href="https://codeforces.com/profile/katzinibir" target="_blank" style="color:var(--blue);text-decoration:none">katzinibir</a></div>
+            <div class="quick-val"><a href="https://codeforces.com/profile/katzinibir" target="_blank" rel="noopener">katzinibir</a></div>
           </div>
         </div>
       </div>
@@ -951,9 +1057,7 @@ body.light{
   </div>
 </section>
 
-<!-- ═══════════════════════════════════════
-     SKILLS
-═══════════════════════════════════════ -->
+<!-- SKILLS -->
 <section id="skills">
   <div class="container">
     <div class="section-header reveal">
@@ -1011,9 +1115,7 @@ body.light{
   </div>
 </section>
 
-<!-- ═══════════════════════════════════════
-     ACHIEVEMENTS
-═══════════════════════════════════════ -->
+<!-- ACHIEVEMENTS -->
 <section id="achievements">
   <div class="container">
     <div class="section-header reveal">
@@ -1058,9 +1160,7 @@ body.light{
   </div>
 </section>
 
-<!-- ═══════════════════════════════════════
-     COMPETITIVE PROGRAMMING
-═══════════════════════════════════════ -->
+<!-- COMPETITIVE PROGRAMMING -->
 <section id="cp">
   <div class="container">
     <div class="section-header reveal">
@@ -1075,21 +1175,21 @@ body.light{
       <div>
         <div class="cp-platforms reveal">
           <h3>// Platforms</h3>
-          <a href="https://codeforces.com/profile/katzinibir" target="_blank" class="platform-card">
+          <a href="https://codeforces.com/profile/katzinibir" target="_blank" rel="noopener" class="platform-card">
             <div class="platform-logo cf">CF</div>
             <div>
               <div class="platform-name">Codeforces</div>
               <div class="platform-sub">codeforces.com/profile/katzinibir</div>
             </div>
           </a>
-          <a href="https://leetcode.com" target="_blank" class="platform-card">
+          <a href="https://leetcode.com" target="_blank" rel="noopener" class="platform-card">
             <div class="platform-logo lc">LC</div>
             <div>
               <div class="platform-name">LeetCode</div>
               <div class="platform-sub">leetcode.com</div>
             </div>
           </a>
-          <a href="https://codechef.com" target="_blank" class="platform-card">
+          <a href="https://codechef.com" target="_blank" rel="noopener" class="platform-card">
             <div class="platform-logo cc">CC</div>
             <div>
               <div class="platform-name">CodeChef</div>
@@ -1136,7 +1236,7 @@ body.light{
       </div>
     </div>
     <!-- Codeforces Rating Graph -->
-    <div class="reveal" style="margin-top:2rem">
+    <div class="reveal cf-iframe-wrap" style="margin-top:2rem">
       <h3 style="font-family:var(--font-mono);font-size:0.8rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1rem">// Codeforces Rating Graph</h3>
       <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;">
         <iframe
@@ -1150,9 +1250,7 @@ body.light{
   </div>
 </section>
 
-<!-- ═══════════════════════════════════════
-     PROJECTS
-═══════════════════════════════════════ -->
+<!-- PROJECTS -->
 <section id="projects">
   <div class="container">
     <div class="section-header reveal">
@@ -1204,34 +1302,17 @@ body.light{
     <div class="future-projects reveal">
       <h3>// Future Projects</h3>
       <div class="future-grid">
-        <div class="future-card">
-          <div class="future-icon">📚</div>
-          <div class="future-name">Library Management System</div>
-        </div>
-        <div class="future-card">
-          <div class="future-icon">🤖</div>
-          <div class="future-name">AI Chatbot</div>
-        </div>
-        <div class="future-card">
-          <div class="future-icon">🎓</div>
-          <div class="future-name">Student Management System</div>
-        </div>
-        <div class="future-card">
-          <div class="future-icon">💰</div>
-          <div class="future-name">Expense Tracker</div>
-        </div>
-        <div class="future-card">
-          <div class="future-icon">📈</div>
-          <div class="future-name">Online Judge Analytics</div>
-        </div>
+        <div class="future-card"><div class="future-icon">📚</div><div class="future-name">Library Management System</div></div>
+        <div class="future-card"><div class="future-icon">🤖</div><div class="future-name">AI Chatbot</div></div>
+        <div class="future-card"><div class="future-icon">🎓</div><div class="future-name">Student Management System</div></div>
+        <div class="future-card"><div class="future-icon">💰</div><div class="future-name">Expense Tracker</div></div>
+        <div class="future-card"><div class="future-icon">📈</div><div class="future-name">Online Judge Analytics</div></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ═══════════════════════════════════════
-     EDUCATION
-═══════════════════════════════════════ -->
+<!-- EDUCATION -->
 <section id="education">
   <div class="container">
     <div class="section-header reveal">
@@ -1266,9 +1347,7 @@ body.light{
   </div>
 </section>
 
-<!-- ═══════════════════════════════════════
-     CONTACT
-═══════════════════════════════════════ -->
+<!-- CONTACT -->
 <section id="contact">
   <div class="container">
     <div class="section-header reveal">
@@ -1285,21 +1364,21 @@ body.light{
             <div class="contact-link-val">nyeemul123@gmail.com</div>
           </div>
         </a>
-        <a href="https://github.com/KatziNibir" target="_blank" class="contact-link">
+        <a href="https://github.com/KatziNibir" target="_blank" rel="noopener" class="contact-link">
           <div class="contact-link-icon">🐙</div>
           <div>
             <div class="contact-link-label">GitHub</div>
             <div class="contact-link-val">github.com/KatziNibir</div>
           </div>
         </a>
-        <a href="https://linkedin.com/in/nibir-kazi-43658a338" target="_blank" class="contact-link">
+        <a href="https://linkedin.com/in/nibir-kazi-43658a338" target="_blank" rel="noopener" class="contact-link">
           <div class="contact-link-icon">💼</div>
           <div>
             <div class="contact-link-label">LinkedIn</div>
             <div class="contact-link-val">nibir-kazi-43658a338</div>
           </div>
         </a>
-        <a href="https://codeforces.com/profile/katzinibir" target="_blank" class="contact-link">
+        <a href="https://codeforces.com/profile/katzinibir" target="_blank" rel="noopener" class="contact-link">
           <div class="contact-link-icon">🏆</div>
           <div>
             <div class="contact-link-label">Codeforces</div>
@@ -1310,15 +1389,15 @@ body.light{
       <div class="contact-form reveal">
         <h3>Send a Message</h3>
         <div class="form-group">
-          <label>Your Name</label>
-          <input type="text" id="form-name" placeholder="John Doe"/>
+          <label for="form-name">Your Name</label>
+          <input type="text" id="form-name" placeholder="John Doe" autocomplete="name"/>
         </div>
         <div class="form-group">
-          <label>Email Address</label>
-          <input type="email" id="form-email" placeholder="john@example.com"/>
+          <label for="form-email">Email Address</label>
+          <input type="email" id="form-email" placeholder="john@example.com" autocomplete="email" inputmode="email"/>
         </div>
         <div class="form-group">
-          <label>Message</label>
+          <label for="form-msg">Message</label>
           <textarea id="form-msg" placeholder="Hello Nibir, I'd like to..."></textarea>
         </div>
         <button class="btn-primary form-submit" onclick="sendEmail()">Send Message →</button>
@@ -1327,9 +1406,7 @@ body.light{
   </div>
 </section>
 
-<!-- ═══════════════════════════════════════
-     FOOTER
-═══════════════════════════════════════ -->
+<!-- FOOTER -->
 <footer>
   <div class="footer-name">Kazi Nyeemul Islam Nibir</div>
   <div class="footer-sub">Competitive Programmer · Computer Science Student</div>
@@ -1345,10 +1422,10 @@ body.light{
   <div class="footer-copy">© 2026 Kazi Nyeemul Islam Nibir. All Rights Reserved.</div>
 </footer>
 
-<!-- ═══════════════════════════════════════
-     SCRIPTS
-═══════════════════════════════════════ -->
 <script>
+/* ─── DETECT MOBILE — reduce particles on phones ─── */
+const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
+
 /* ─── PARTICLE BACKGROUND ─── */
 const canvas = document.getElementById('bg-canvas');
 const ctx = canvas.getContext('2d');
@@ -1359,23 +1436,24 @@ function resize(){
   H = canvas.height = window.innerHeight;
 }
 resize();
-window.addEventListener('resize', resize);
+// Debounce resize to avoid iOS scroll-triggered resizes killing perf
+let resizeTimer;
+window.addEventListener('resize', ()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(resize,200)});
 
 class Particle{
   constructor(){this.reset()}
   reset(){
-    this.x = Math.random()*W;
-    this.y = Math.random()*H;
-    this.r = Math.random()*1.5+0.5;
-    this.speed = Math.random()*0.3+0.1;
-    this.angle = Math.random()*Math.PI*2;
-    this.opacity = Math.random()*0.5+0.1;
-    this.color = Math.random()>0.5?'56,189,248':'245,158,11';
+    this.x=Math.random()*W; this.y=Math.random()*H;
+    this.r=Math.random()*1.5+0.5;
+    this.speed=Math.random()*0.3+0.1;
+    this.angle=Math.random()*Math.PI*2;
+    this.opacity=Math.random()*0.5+0.1;
+    this.color=Math.random()>0.5?'56,189,248':'245,158,11';
   }
   update(){
-    this.x += Math.cos(this.angle)*this.speed;
-    this.y += Math.sin(this.angle)*this.speed;
-    this.angle += (Math.random()-0.5)*0.02;
+    this.x+=Math.cos(this.angle)*this.speed;
+    this.y+=Math.sin(this.angle)*this.speed;
+    this.angle+=(Math.random()-0.5)*0.02;
     if(this.x<0||this.x>W||this.y<0||this.y>H) this.reset();
   }
   draw(){
@@ -1386,21 +1464,31 @@ class Particle{
   }
 }
 
-for(let i=0;i<100;i++) particles.push(new Particle());
+/* Fewer particles on mobile for performance */
+const particleCount = isMobile ? 40 : 100;
+const lineDistance = isMobile ? 80 : 120;
+for(let i=0;i<particleCount;i++) particles.push(new Particle());
+
+/* Pause animation when tab is hidden (saves battery on mobile) */
+let animating = true;
+document.addEventListener('visibilitychange', ()=>{
+  animating = !document.hidden;
+  if(animating) animateParticles();
+});
 
 function animateParticles(){
+  if(!animating) return;
   ctx.clearRect(0,0,W,H);
-  // draw lines
   for(let i=0;i<particles.length;i++){
     for(let j=i+1;j<particles.length;j++){
       const dx=particles[i].x-particles[j].x;
       const dy=particles[i].y-particles[j].y;
       const dist=Math.sqrt(dx*dx+dy*dy);
-      if(dist<120){
+      if(dist<lineDistance){
         ctx.beginPath();
         ctx.moveTo(particles[i].x,particles[i].y);
         ctx.lineTo(particles[j].x,particles[j].y);
-        ctx.strokeStyle=`rgba(56,189,248,${0.08*(1-dist/120)})`;
+        ctx.strokeStyle=`rgba(56,189,248,${0.08*(1-dist/lineDistance)})`;
         ctx.lineWidth=0.5;
         ctx.stroke();
       }
@@ -1417,23 +1505,21 @@ window.addEventListener('scroll',()=>{
   const p=(window.scrollY/(document.documentElement.scrollHeight-window.innerHeight))*100;
   document.getElementById('progress-bar').style.width=p+'%';
   document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>50);
-});
+},{passive:true});
 
 /* ─── REVEAL ON SCROLL ─── */
 const observer = new IntersectionObserver((entries)=>{
   entries.forEach(e=>{
     if(e.isIntersecting){
       e.target.classList.add('visible');
-      // skill bars
       e.target.querySelectorAll&&e.target.querySelectorAll('.skill-bar').forEach(bar=>{
         bar.style.transform=`scaleX(${bar.dataset.w})`;
       });
     }
   });
-},{threshold:0.15});
+},{threshold:0.1,rootMargin:'0px 0px -40px 0px'});
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 
-// Also observe skill sections
 document.querySelectorAll('.skill-group').forEach(el=>{
   const io=new IntersectionObserver((entries)=>{
     entries.forEach(e=>{
@@ -1444,7 +1530,7 @@ document.querySelectorAll('.skill-group').forEach(el=>{
         io.unobserve(e.target);
       }
     });
-  },{threshold:0.3});
+  },{threshold:0.2});
   io.observe(el);
 });
 
@@ -1469,11 +1555,39 @@ toggle.addEventListener('click',()=>{
   toggle.textContent=light?'🌙':'☀️';
 });
 
-/* ─── MOBILE MENU ─── */
+/* ─── HAMBURGER MENU ─── */
 const hamburger=document.getElementById('hamburger');
 const mobileMenu=document.getElementById('mobile-menu');
-hamburger.addEventListener('click',()=>mobileMenu.classList.toggle('open'));
-function closeMobile(){mobileMenu.classList.remove('open')}
+
+function closeMobile(){
+  mobileMenu.classList.remove('open');
+  hamburger.setAttribute('aria-expanded','false');
+  hamburger.querySelectorAll('span')[0].style.transform='';
+  hamburger.querySelectorAll('span')[1].style.opacity='';
+  hamburger.querySelectorAll('span')[2].style.transform='';
+}
+
+hamburger.addEventListener('click',()=>{
+  const isOpen = mobileMenu.classList.toggle('open');
+  hamburger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  const spans = hamburger.querySelectorAll('span');
+  if(isOpen){
+    spans[0].style.transform='translateY(7px) rotate(45deg)';
+    spans[1].style.opacity='0';
+    spans[2].style.transform='translateY(-7px) rotate(-45deg)';
+  } else {
+    closeMobile();
+  }
+});
+
+/* Close menu on outside tap (mobile) */
+document.addEventListener('click',(e)=>{
+  if(mobileMenu.classList.contains('open') &&
+     !mobileMenu.contains(e.target) &&
+     !hamburger.contains(e.target)){
+    closeMobile();
+  }
+});
 
 /* ─── CODEFORCES API ─── */
 fetch('https://codeforces.com/api/user.info?handles=katzinibir')
@@ -1509,7 +1623,7 @@ function sendEmail(){
   if(!name||!email||!msg){alert('Please fill in all fields.');return}
   const subject=`Portfolio Contact from ${name}`;
   const body=`Name: ${name}%0AEmail: ${email}%0A%0AMessage:%0A${encodeURIComponent(msg)}`;
-  window.open(`mailto:nyeemul123@gmail.com?subject=${encodeURIComponent(subject)}&body=${body}`);
+  window.location.href=`mailto:nyeemul123@gmail.com?subject=${encodeURIComponent(subject)}&body=${body}`;
 }
 </script>
 </body>
